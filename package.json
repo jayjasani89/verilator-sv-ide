@@ -155,7 +155,7 @@
       "activitybar": [
         {
           "id": "svIde",
-          "title": "SystemVerilog",
+          "title": "Verilator SV IDE",
           "icon": "media/sv.svg"
         }
       ]

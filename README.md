@@ -11,7 +11,7 @@ A VS Code extension for SystemVerilog/UVM. It gives a full IDE editing experienc
   - packages and imports, macros (`` `uvm_info ``), `` `include "file" `` paths, and named port connections.
 - **Back / forward** through your jumps with VS Code's own history (Mac: `Ctrl+-` / `Ctrl+Shift+-`; Windows/Linux: `Alt+←` / `Alt+→`).
 - **Find all references** (`Shift+F12`), **hover**, **Outline**/breadcrumbs, **Go to Symbol in Workspace** (`Cmd/Ctrl+T`), and **Show Type Hierarchy** (inheritance chain and subclasses).
-- **SystemVerilog activity-bar container** with two panes:
+- **Verilator SV IDE activity-bar container** with two panes:
   - **SV Class Members** shows the class under the cursor: `extends`, parameters, UVM macros, typedefs, properties, constraints, covergroups, functions and tasks. The eye button adds inherited members, marked with the class they come from.
   - **UVM Environment Hierarchy** shows the component instance tree below the selected class, for example `uvm_test_top → env → agt → drv/mon/sqr`. It is built from `type_id::create("name", this)` / `new("name", this)` calls in the class and its base classes, and it applies factory type/instance overrides. It marks loop-created arrays (`agents[*] "agt_%0d"`), conditional creation and handles that are never created. **Top** picks the test from `run_test("...")` / `+UVM_TESTNAME`, and **Pin** keeps the root while you browse. Right-click a node for *Go to Class Definition* / *Show Members* / *Go to Creation*.
 
