@@ -1,0 +1,19 @@
+{
+  "comments": { "lineComment": "//", "blockComment": ["/*", "*/"] },
+  "brackets": [["{", "}"], ["[", "]"], ["(", ")"], ["begin", "end"]],
+  "autoClosingPairs": [
+    { "open": "{", "close": "}" },
+    { "open": "[", "close": "]" },
+    { "open": "(", "close": ")" },
+    { "open": "\"", "close": "\"", "notIn": ["string", "comment"] }
+  ],
+  "surroundingPairs": [["{", "}"], ["[", "]"], ["(", ")"], ["\"", "\""]],
+  "wordPattern": "`?[A-Za-z_][A-Za-z0-9_$]*",
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*(.*\\bbegin\\b|.*\\bfork\\b|\\b(class|module|interface|package|program|function|task|covergroup|case|casex|casez|generate|clocking|sequence|property)\\b(?!.*\\bend)).*$",
+    "decreaseIndentPattern": "^\\s*(end|join|join_any|join_none|endclass|endmodule|endinterface|endpackage|endprogram|endfunction|endtask|endgroup|endcase|endgenerate|endclocking|endsequence|endproperty)\\b"
+  },
+  "folding": {
+    "markers": { "start": "^\\s*//\\s*#?region\\b", "end": "^\\s*//\\s*#?endregion\\b" }
+  }
+}

@@ -1,0 +1,331 @@
+{
+  "name": "verilator-sv-ide",
+  "displayName": "Verilator SystemVerilog IDE",
+  "description": "Live Verilator lint/compile diagnostics, go-to-definition, class members and UVM environment hierarchy for SystemVerilog/UVM.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "main": "./dist/client.js",
+  "activationEvents": [
+    "workspaceContains:**/*.{sv,svh,v,vh}",
+    "workspaceContains:.vlint/default.build"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "systemverilog",
+        "aliases": [
+          "SystemVerilog",
+          "systemverilog"
+        ],
+        "extensions": [
+          ".sv",
+          ".svh",
+          ".svi",
+          ".svp"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "verilog",
+        "aliases": [
+          "Verilog",
+          "verilog"
+        ],
+        "extensions": [
+          ".v",
+          ".vh"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "verilator-build",
+        "aliases": [
+          "Verilator Build File"
+        ],
+        "extensions": [
+          ".build"
+        ],
+        "filenames": [
+          "default.build"
+        ]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "systemverilog",
+        "scopeName": "source.systemverilog",
+        "path": "./syntaxes/systemverilog.tmLanguage.json"
+      },
+      {
+        "language": "verilog",
+        "scopeName": "source.systemverilog",
+        "path": "./syntaxes/systemverilog.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Verilator SystemVerilog IDE",
+      "properties": {
+        "verilatorLint.path": {
+          "type": "string",
+          "default": "verilator",
+          "description": "Path to the verilator executable."
+        },
+        "verilatorLint.buildFile": {
+          "type": "string",
+          "default": ".vlint/default.build",
+          "description": "Build configuration file (Verilator arguments), relative to the workspace root."
+        },
+        "verilatorLint.filelist": {
+          "type": "string",
+          "default": "",
+          "description": "Fallback filelist (.f) used when the build file does not exist. Relative to the workspace root."
+        },
+        "verilatorLint.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "-Wall"
+          ],
+          "description": "Extra arguments appended to every Verilator lint run."
+        },
+        "verilatorLint.onType": {
+          "type": "boolean",
+          "default": true,
+          "description": "Lint while typing (unsaved buffers are checked through a shadow copy)."
+        },
+        "verilatorLint.debounceMs": {
+          "type": "number",
+          "default": 1500,
+          "description": "Delay after the last keystroke before linting."
+        },
+        "verilatorLint.waivers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Verilator warning codes to suppress (passed as -Wno-<CODE>), e.g. DECLFILENAME."
+        },
+        "verilatorLint.index.extensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            ".sv",
+            ".svh",
+            ".v",
+            ".vh",
+            ".svi",
+            ".svp"
+          ],
+          "description": "File extensions indexed for navigation (workspace files plus files and include dirs from the build file)."
+        },
+        "verilatorLint.index.excludeDirs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "node_modules",
+            ".git",
+            "obj_dir",
+            ".vlint"
+          ],
+          "description": "Directory names skipped while indexing the workspace."
+        },
+        "verilatorLint.index.maxFiles": {
+          "type": "number",
+          "default": 5000,
+          "description": "Maximum number of files to index."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "svIde",
+          "title": "SystemVerilog",
+          "icon": "media/sv.svg"
+        }
+      ]
+    },
+    "views": {
+      "svIde": [
+        {
+          "id": "svIde.classMembers",
+          "name": "SV Class Members"
+        },
+        {
+          "id": "svIde.uvmHierarchy",
+          "name": "UVM Environment Hierarchy"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "svIde.createBuildFile",
+        "title": "Verilator: Create default.build"
+      },
+      {
+        "command": "svIde.lintNow",
+        "title": "Verilator: Lint Project Now"
+      },
+      {
+        "command": "svIde.reindex",
+        "title": "Verilator: Re-index Workspace"
+      },
+      {
+        "command": "svIde.members.showInherited",
+        "title": "Show Inherited Members",
+        "icon": "$(eye-closed)"
+      },
+      {
+        "command": "svIde.members.hideInherited",
+        "title": "Hide Inherited Members",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "svIde.members.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "svIde.uvm.pin",
+        "title": "Pin Root Class",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "svIde.uvm.unpin",
+        "title": "Unpin Root Class",
+        "icon": "$(pinned)"
+      },
+      {
+        "command": "svIde.uvm.top",
+        "title": "Show From Test (Top)",
+        "icon": "$(home)"
+      },
+      {
+        "command": "svIde.uvm.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "svIde.uvm.gotoClass",
+        "title": "Go to Class Definition"
+      },
+      {
+        "command": "svIde.uvm.showMembers",
+        "title": "Show Members"
+      },
+      {
+        "command": "svIde.uvm.gotoCreation",
+        "title": "Go to Creation"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "svIde.members.showInherited",
+          "when": "view == svIde.classMembers && !svIde.showInherited",
+          "group": "navigation@1"
+        },
+        {
+          "command": "svIde.members.hideInherited",
+          "when": "view == svIde.classMembers && svIde.showInherited",
+          "group": "navigation@1"
+        },
+        {
+          "command": "svIde.members.refresh",
+          "when": "view == svIde.classMembers",
+          "group": "navigation@2"
+        },
+        {
+          "command": "svIde.uvm.top",
+          "when": "view == svIde.uvmHierarchy",
+          "group": "navigation@1"
+        },
+        {
+          "command": "svIde.uvm.pin",
+          "when": "view == svIde.uvmHierarchy && !svIde.uvmPinned",
+          "group": "navigation@2"
+        },
+        {
+          "command": "svIde.uvm.unpin",
+          "when": "view == svIde.uvmHierarchy && svIde.uvmPinned",
+          "group": "navigation@2"
+        },
+        {
+          "command": "svIde.uvm.refresh",
+          "when": "view == svIde.uvmHierarchy",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "svIde.uvm.gotoClass",
+          "when": "view == svIde.uvmHierarchy && viewItem =~ /uvmNode/",
+          "group": "nav@1"
+        },
+        {
+          "command": "svIde.uvm.showMembers",
+          "when": "view == svIde.uvmHierarchy && viewItem =~ /uvmNode/",
+          "group": "nav@2"
+        },
+        {
+          "command": "svIde.uvm.gotoCreation",
+          "when": "view == svIde.uvmHierarchy && viewItem =~ /uvmNode/",
+          "group": "nav@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "svIde.uvm.gotoClass",
+          "when": "false"
+        },
+        {
+          "command": "svIde.uvm.showMembers",
+          "when": "false"
+        },
+        {
+          "command": "svIde.uvm.gotoCreation",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node esbuild.js && tsx --test test/*.test.ts",
+    "package": "npm run build && vsce package --no-dependencies --allow-missing-repository --skip-license"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1",
+    "vscode-languageserver": "^9.0.1",
+    "vscode-languageserver-textdocument": "^1.0.12",
+    "vscode-uri": "^3.0.8",
+    "web-tree-sitter": "0.27.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.25.0",
+    "tree-sitter-systemverilog": "0.5.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  },
+  "private": true
+}

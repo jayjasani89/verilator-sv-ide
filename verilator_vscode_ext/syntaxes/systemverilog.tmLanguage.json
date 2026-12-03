@@ -1,0 +1,200 @@
+{
+ "name": "SystemVerilog",
+ "scopeName": "source.systemverilog",
+ "patterns": [
+  {
+   "include": "#comments"
+  },
+  {
+   "include": "#strings"
+  },
+  {
+   "include": "#directives"
+  },
+  {
+   "include": "#numbers"
+  },
+  {
+   "include": "#uvm"
+  },
+  {
+   "include": "#keywords"
+  },
+  {
+   "include": "#systemTasks"
+  },
+  {
+   "include": "#scoped"
+  },
+  {
+   "include": "#operators"
+  }
+ ],
+ "repository": {
+  "comments": {
+   "patterns": [
+    {
+     "name": "comment.line.double-slash.systemverilog",
+     "match": "//.*$"
+    },
+    {
+     "name": "comment.block.systemverilog",
+     "begin": "/\\*",
+     "end": "\\*/"
+    }
+   ]
+  },
+  "strings": {
+   "name": "string.quoted.double.systemverilog",
+   "begin": "\"",
+   "end": "\"",
+   "patterns": [
+    {
+     "name": "constant.character.escape.systemverilog",
+     "match": "\\\\."
+    },
+    {
+     "name": "constant.other.placeholder.systemverilog",
+     "match": "%[-0-9]*[bBoOdDhHxXsStTmMcCeEfFgGlLvVuUzZpP]"
+    }
+   ]
+  },
+  "directives": {
+   "patterns": [
+    {
+     "match": "(`(?:define))\\s+([A-Za-z_]\\w*)",
+     "captures": {
+      "1": {
+       "name": "keyword.other.preprocessor.systemverilog"
+      },
+      "2": {
+       "name": "entity.name.function.macro.systemverilog"
+      }
+     }
+    },
+    {
+     "match": "(`include)\\s+(\"[^\"]*\"|<[^>]*>)",
+     "captures": {
+      "1": {
+       "name": "keyword.other.preprocessor.systemverilog"
+      },
+      "2": {
+       "name": "string.quoted.other.systemverilog"
+      }
+     }
+    },
+    {
+     "name": "keyword.other.preprocessor.systemverilog",
+     "match": "`(?:ifdef|ifndef|elsif|else|endif|undef|undefineall|timescale|default_nettype|resetall|celldefine|endcelldefine|pragma|line|begin_keywords|end_keywords|__FILE__|__LINE__)\\b"
+    },
+    {
+     "name": "entity.name.function.macro.systemverilog",
+     "match": "`[A-Za-z_]\\w*"
+    }
+   ]
+  },
+  "numbers": {
+   "patterns": [
+    {
+     "name": "constant.numeric.systemverilog",
+     "match": "\\b\\d[\\d_]*\\s*'[sS]?[bBoOdDhH]\\s*[0-9a-fA-FxXzZ?_]+\\b|'[sS]?[bBoOdDhH]\\s*[0-9a-fA-FxXzZ?_]+\\b"
+    },
+    {
+     "name": "constant.numeric.systemverilog",
+     "match": "'[01xXzZ]\\b"
+    },
+    {
+     "name": "constant.numeric.systemverilog",
+     "match": "\\b\\d[\\d_]*(\\.\\d[\\d_]*)?([eE][+-]?\\d+)?(fs|ps|ns|us|ms|s)?\\b"
+    }
+   ]
+  },
+  "uvm": {
+   "patterns": [
+    {
+     "name": "support.class.uvm.systemverilog",
+     "match": "\\buvm_[A-Za-z0-9_]+\\b"
+    }
+   ]
+  },
+  "keywords": {
+   "patterns": [
+    {
+     "match": "\\b(class)\\s+([A-Za-z_]\\w*)",
+     "captures": {
+      "1": {
+       "name": "storage.type.class.systemverilog"
+      },
+      "2": {
+       "name": "entity.name.type.class.systemverilog"
+      }
+     }
+    },
+    {
+     "match": "\\b(module|interface|program|package)\\s+([A-Za-z_]\\w*)",
+     "captures": {
+      "1": {
+       "name": "storage.type.systemverilog"
+      },
+      "2": {
+       "name": "entity.name.type.systemverilog"
+      }
+     }
+    },
+    {
+     "match": "\\b(extends)\\s+([A-Za-z_][\\w:]*)",
+     "captures": {
+      "1": {
+       "name": "storage.modifier.systemverilog"
+      },
+      "2": {
+       "name": "entity.other.inherited-class.systemverilog"
+      }
+     }
+    },
+    {
+     "match": "\\b(function|task)\\s+(?:(?:static|automatic|virtual)\\s+)*(?:[A-Za-z_][\\w:]*(?:\\s*\\[[^\\]]*\\])*\\s+)?([A-Za-z_][\\w:]*)\\s*(?=[(;])",
+     "captures": {
+      "1": {
+       "name": "storage.type.function.systemverilog"
+      },
+      "2": {
+       "name": "entity.name.function.systemverilog"
+      }
+     }
+    },
+    {
+     "name": "keyword.control.systemverilog",
+     "match": "\\b(if|else|case|casex|casez|endcase|default|for|foreach|while|do|repeat|forever|break|continue|return|begin|end|fork|join|join_any|join_none|wait|wait_order|disable|unique|unique0|priority|inside|with|matches|randcase|randsequence|iff|assert|assume|cover|expect|final|initial|always|always_comb|always_ff|always_latch|assign|deassign|force|release)\\b"
+    },
+    {
+     "name": "storage.type.systemverilog",
+     "match": "\\b(logic|bit|reg|wire|wand|wor|tri|tri0|tri1|supply0|supply1|uwire|byte|shortint|int|longint|integer|time|realtime|real|shortreal|string|chandle|event|signed|unsigned|var|mailbox|semaphore|process)\\b"
+    },
+    {
+     "name": "keyword.other.systemverilog",
+     "match": "\\b(module|endmodule|macromodule|interface|endinterface|program|endprogram|package|endpackage|class|endclass|function|endfunction|task|endtask|covergroup|endgroup|coverpoint|cross|bins|illegal_bins|ignore_bins|wildcard|constraint|solve|before|dist|property|endproperty|sequence|endsequence|clocking|endclocking|generate|endgenerate|genvar|modport|typedef|enum|struct|union|packed|import|export|extends|implements|parameter|localparam|defparam|specparam|input|output|inout|ref|const|static|automatic|virtual|pure|extern|local|protected|rand|randc|new|this|super|null|context|forkjoin|tagged|type|void|config|endconfig|primitive|endprimitive|table|endtable|specify|endspecify|let|checker|endchecker|bind|alias|posedge|negedge|edge|or|and|not)\\b"
+    }
+   ]
+  },
+  "systemTasks": {
+   "name": "support.function.system.systemverilog",
+   "match": "\\$[A-Za-z_]\\w*"
+  },
+  "scoped": {
+   "match": "\\b([A-Za-z_]\\w*)(::)",
+   "captures": {
+    "1": {
+     "name": "entity.name.type.scope.systemverilog"
+    },
+    "2": {
+     "name": "punctuation.separator.scope.systemverilog"
+    }
+   }
+  },
+  "operators": {
+   "name": "keyword.operator.systemverilog",
+   "match": "(<=|>=|==|!=|===|!==|==\\?|!=\\?|&&|\\|\\||<<|>>|<<<|>>>|->|<->|\\+\\+|--|[-+*/%&|^~!<>=?:])"
+  }
+ }
+}

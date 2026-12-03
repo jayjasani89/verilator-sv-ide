@@ -1,0 +1,7 @@
+# Verilator arguments for this project (one or more per line, # comments allowed).
++incdir+uvm_stub
++incdir+tb
+-f files.f
+--top-module tb_top
+--timing
+-Wno-DECLFILENAME
