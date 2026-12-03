@@ -13,6 +13,8 @@ export interface LintStatus {
   mode: 'project' | 'file' | 'none';
   message?: string;
   durationMs?: number;
+  /** set with state 'error' when the configured verilator executable does not exist */
+  notFound?: { path: string };
 }
 
 export const IndexStatusNotification = 'sv/indexStatus';

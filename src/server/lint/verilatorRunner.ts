@@ -48,12 +48,17 @@ export class VerilatorRunner {
   private runId = 0;
   private published = new Map<string, Set<string>>();
   private pendingUri: string | undefined;
+  /** the verilatorLint.path that failed with ENOENT; automatic runs stay off until it changes */
+  private missingPath: string | undefined;
   private readonly tmpRoot = path.join(realpath(os.tmpdir()), 'verilator-sv-ide', String(process.pid));
 
   constructor(private readonly deps: RunnerDeps) {}
 
   schedule(trigger: Trigger, uri?: string): void {
     const s = this.deps.settings();
+    // Verilator was not found at this path: retrying on every keystroke would only fail again.
+    // A manual run ("Lint Project Now") or a new path tries again.
+    if (this.missingPath !== undefined && this.missingPath === s.path) return;
     if (trigger === 'type' && !s.onType) return;
     // A project run already covers every file: opening another file changes nothing.
     if (trigger === 'open' && this.deps.config() && this.published.has('project')) return;
@@ -171,14 +176,17 @@ export class VerilatorRunner {
     this.child = undefined;
 
     if (result.spawnError) {
-      const msg = (result.spawnError as NodeJS.ErrnoException).code === 'ENOENT'
-        ? `verilator not found ("${settings.path}"). Set verilatorLint.path.`
+      const notFound = (result.spawnError as NodeJS.ErrnoException).code === 'ENOENT';
+      const msg = notFound
+        ? `verilator not found ("${settings.path}"). Install Verilator or set verilatorLint.path. Linting is paused until the path changes or "Lint Project Now" is run.`
         : `verilator failed to start: ${result.spawnError.message}`;
-      this.deps.status({ state: 'error', errors: 0, warnings: 0, mode, message: msg });
+      this.missingPath = notFound ? settings.path : undefined;
+      this.deps.status({ state: 'error', errors: 0, warnings: 0, mode, message: msg, notFound: notFound ? { path: settings.path } : undefined });
       this.deps.log(msg);
       fs.rmSync(runDir, { recursive: true, force: true });
       return;
     }
+    this.missingPath = undefined;
 
     // Verilator reports real paths; map them back to shadow originals and to the (possibly symlinked) workspace path.
     const realCwd = realpath(cwd);

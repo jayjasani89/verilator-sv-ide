@@ -38,7 +38,11 @@ export async function activate(ctx: vscode.ExtensionContext) {
   status.command = 'workbench.actions.view.problems';
   status.show();
   let indexText = '';
+  const setPathCommand: vscode.Command = { title: 'Set verilatorLint.path', command: 'workbench.action.openSettings', arguments: ['verilatorLint.path'] };
+  const warnedPaths = new Set<string>();
   const setLint = (s: LintStatus) => {
+    status.command = s.notFound ? setPathCommand : 'workbench.actions.view.problems';
+    if (s.notFound) void warnVerilatorMissing(ctx, s.notFound.path, warnedPaths);
     const mode = s.mode === 'file' ? ' (file)' : '';
     if (s.state === 'running') status.text = `$(sync~spin) Verilator${mode}`;
     else if (s.state === 'error') status.text = '$(error) Verilator';
@@ -50,7 +54,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
       s.message ?? (s.mode === 'project' ? 'Project lint (.vlint/default.build)' : s.mode === 'file' ? 'Single-file lint (no build file)' : ''),
       s.durationMs !== undefined ? `Last run: ${s.durationMs} ms` : '',
       indexText,
-      'Click to open Problems',
+      s.notFound ? 'Click to set verilatorLint.path' : 'Click to open Problems',
     ].filter(Boolean).join('\n');
     status.backgroundColor = s.errors || s.state === 'error' ? new vscode.ThemeColor('statusBarItem.errorBackground') : undefined;
   };
@@ -86,6 +90,26 @@ export async function activate(ctx: vscode.ExtensionContext) {
       uvm.refresh();
     }
   });
+}
+
+const INSTALL_URL = 'https://verilator.org/guide/latest/install.html';
+const SUPPRESS_KEY = 'verilatorMissing.dontShowAgain';
+
+/** Tells the user once per session (and per configured path) that Verilator could not be found. */
+async function warnVerilatorMissing(ctx: vscode.ExtensionContext, exe: string, warned: Set<string>): Promise<void> {
+  if (warned.has(exe) || ctx.globalState.get<boolean>(SUPPRESS_KEY)) return;
+  warned.add(exe);
+  const setPath = 'Set Path…';
+  const install = 'How to Install';
+  const never = "Don't Show Again";
+  const pick = await vscode.window.showWarningMessage(
+    `Verilator was not found ("${exe}"), so SystemVerilog linting is off. Navigation, Class Members and the UVM hierarchy still work. ` +
+      'Install Verilator, or set verilatorLint.path to its executable.',
+    setPath, install, never,
+  );
+  if (pick === setPath) await vscode.commands.executeCommand('workbench.action.openSettings', 'verilatorLint.path');
+  else if (pick === install) await vscode.env.openExternal(vscode.Uri.parse(INSTALL_URL));
+  else if (pick === never) await ctx.globalState.update(SUPPRESS_KEY, true);
 }
 
 async function createBuildFile() {
