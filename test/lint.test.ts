@@ -59,6 +59,45 @@ describe('Verilator diagnostics', () => {
     runner2.dispose();
   });
 
+  it('reports a missing verilator once and stops automatic runs until the path changes', async () => {
+    const cfg = loadBuildConfig(FIXTURE, '.vlint/default.build', '')!;
+    let exe = path.join(os.tmpdir(), 'no-such-dir', 'verilator');
+    const states: LintStatus[] = [];
+    const runner = new VerilatorRunner({
+      root: () => FIXTURE, config: () => cfg,
+      settings: () => ({ path: exe, extraArgs: [], onType: true, debounceMs: 10, waivers: [] }),
+      dirtyDocs: () => [], publish: () => {}, status: (s) => { states.push(s); }, log: () => {},
+    });
+    const settle = () => new Promise((r) => setTimeout(r, 400));
+
+    await runner.run('open');
+    const last = states.at(-1)!;
+    assert.equal(last.state, 'error');
+    assert.deepEqual(last.notFound, { path: exe });
+
+    // Saves, typing and config reloads with the same path do not start verilator again.
+    const n = states.length;
+    runner.schedule('save');
+    runner.schedule('type');
+    runner.schedule('config');
+    await settle();
+    assert.equal(states.length, n);
+
+    // "Lint Project Now" always tries again.
+    await runner.run('manual');
+    assert.ok(states.length > n);
+    assert.ok(states.at(-1)!.notFound);
+
+    // A new path is tried automatically.
+    exe = path.join(os.tmpdir(), 'other-dir', 'verilator');
+    const m = states.length;
+    runner.schedule('config');
+    await settle();
+    assert.ok(states.length > m);
+    assert.deepEqual(states.at(-1)!.notFound, { path: exe });
+    runner.dispose();
+  });
+
   it('parses SARIF produced by verilator for a single file', { skip: !hasVerilator }, () => {
     const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'svl-')));
     const f = path.join(dir, 't.sv');

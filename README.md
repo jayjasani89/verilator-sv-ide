@@ -15,6 +15,12 @@ A VS Code extension for SystemVerilog/UVM. It gives a full IDE editing experienc
   - **SV Class Members** shows the class under the cursor: `extends`, parameters, UVM macros, typedefs, properties, constraints, covergroups, functions and tasks. The eye button adds inherited members, marked with the class they come from.
   - **UVM Environment Hierarchy** shows the component instance tree below the selected class, for example `uvm_test_top → env → agt → drv/mon/sqr`. It is built from `type_id::create("name", this)` / `new("name", this)` calls in the class and its base classes, and it applies factory type/instance overrides. It marks loop-created arrays (`agents[*] "agt_%0d"`), conditional creation and handles that are never created. **Top** picks the test from `run_test("...")` / `+UVM_TESTNAME`, and **Pin** keeps the root while you browse. Right-click a node for *Go to Class Definition* / *Show Members* / *Go to Creation*.
 
+## Requirements
+
+Linting needs **Verilator 5** (tested with 5.052), installed separately: see the [Verilator install guide](https://verilator.org/guide/latest/install.html). The extension runs `verilator` from your `PATH`; if it lives elsewhere, set `verilatorLint.path` to the executable.
+
+Without Verilator, navigation, hover, references, SV Class Members and the UVM Environment Hierarchy still work, because they use the extension's own parser. Linting is switched off: the status bar shows a red **Verilator** item (click it to set the path) and a one-time notification explains why. Linting resumes when `verilatorLint.path` changes or when you run **Verilator: Lint Project Now**.
+
 ## Project setup (`.vlint/default.build`)
 
 Run **Verilator: Create default.build**, or create the file yourself. It holds plain Verilator arguments, with `#` or `//` comments and `${ENV}` variables:
