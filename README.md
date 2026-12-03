@@ -65,3 +65,13 @@ Press **F5** in VS Code to open an Extension Development Host on `test/fixtures/
 - `src/client`: the language client, status bar and the two tree views.
 
 Limitations: there is no preprocessor. Macros are not expanded, and code under `` `ifdef `` is indexed whichever branch is active. The component tree is built statically, so names computed at runtime and components created through `create_component_by_name` are shown only approximately.
+
+## License
+
+Copyright (C) 2026 jayjasani89
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the `LICENSE` file for the full text.
+
+Verilator is a separate program, installed by the user and not bundled with this extension. It is licensed under LGPL-3.0-only OR Artistic-2.0.

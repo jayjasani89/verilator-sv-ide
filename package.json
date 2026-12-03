@@ -4,7 +4,7 @@
   "description": "Live Verilator lint/compile diagnostics, go-to-definition, class members and UVM environment hierarchy for SystemVerilog/UVM.",
   "version": "0.1.0",
   "publisher": "local",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-or-later",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -309,7 +309,7 @@
     "watch": "node esbuild.js --watch",
     "typecheck": "tsc --noEmit -p .",
     "test": "node esbuild.js && tsx --test test/*.test.ts",
-    "package": "npm run build && vsce package --no-dependencies --allow-missing-repository --skip-license"
+    "package": "npm run build && vsce package --no-dependencies --allow-missing-repository"
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1",

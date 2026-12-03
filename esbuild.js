@@ -2,6 +2,7 @@
 const esbuild = require('esbuild');
 const fs = require('fs');
 const path = require('path');
+const { writeThirdPartyNotices } = require('./scripts/thirdPartyNotices');
 
 const watch = process.argv.includes('--watch');
 const outdir = path.join(__dirname, 'dist');
@@ -21,6 +22,7 @@ const common = {
   target: 'node18',
   sourcemap: true,
   logLevel: 'info',
+  metafile: true, // lists every bundled input, used for THIRD_PARTY_NOTICES.txt
 };
 
 async function main() {
@@ -38,8 +40,10 @@ async function main() {
   if (watch) {
     await Promise.all(ctxs.map((c) => c.watch()));
   } else {
-    await Promise.all(ctxs.map((c) => c.rebuild()));
+    const results = await Promise.all(ctxs.map((c) => c.rebuild()));
     await Promise.all(ctxs.map((c) => c.dispose()));
+    const n = writeThirdPartyNotices(results.map((r) => r.metafile));
+    console.log(`THIRD_PARTY_NOTICES.txt: ${n} package(s)`);
   }
 }
 main().catch((e) => { console.error(e); process.exit(1); });
